@@ -1,6 +1,6 @@
 project(
   'delta',
-  version: '0.5.3',
+  version: '0.5.4',
   meson_version: '>= 1.0',
   license: 'GPL-3.0-or-later',
 )

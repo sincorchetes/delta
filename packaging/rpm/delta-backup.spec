@@ -2,7 +2,7 @@
 %global appid io.github.sincorchetes.Delta
 
 Name:           delta-backup
-Version:        0.5.3
+Version:        0.5.4
 Release:        1%{?dist}
 Summary:        Time travel for your files in GNOME, with BorgBackup
 License:        GPL-3.0-or-later
@@ -108,6 +108,9 @@ sed -i '1s|^#!.*|#!%{__python3}|' %{buildroot}%{_bindir}/delta-ui %{buildroot}%{
 %{_userunitdir}/delta.timer
 
 %changelog
+* Sun Nov 29 2026 Álvaro Castillo <sincorchetes@gmail.com> - 0.5.4-1
+- The window tells the state of the passphrase of now, not the one of a read before: a window opened after a while no longer says that your files are protected when the passphrase is gone from the keyring
+
 * Sun Nov 29 2026 Álvaro Castillo <sincorchetes@gmail.com> - 0.5.3-1
 - The window follows the keyring: it asks for the passphrase when it is gone from the keyring and goes back to normal when it is back
 - Choosing a folder that already holds the backups no longer asks for the passphrase if the keyring has it
