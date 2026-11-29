@@ -30,7 +30,7 @@ let
 in
 stdenv.mkDerivation {
   pname = "delta";
-  version = "0.5.2";
+  version = "0.5.3";
 
   src = lib.fileset.toSource {
     root = ../.;

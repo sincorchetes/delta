@@ -5,6 +5,22 @@ and the versions follow [Semantic Versioning](https://semver.org/).
 
 ## [Unreleased]
 
+## [0.5.3] - 2026-11-29
+
+### Changed
+
+- **Choosing a folder that already holds your backups no longer asks for the passphrase if the keyring has it.** The wizard
+  tries the passphrase that the keyring keeps for that folder first, and only asks for it when there is none (or it is not
+  the one that opens the repository). To the daemon, `UseRepository` with an empty passphrase now means "the one in the
+  keyring".
+
+### Fixed
+
+- **The window follows the keyring.** If the passphrase of the backups is deleted from the keyring, the window now says so and
+  asks for it (before, it went on saying that your files were protected until the next backup failed), and it goes back to
+  normal as soon as the passphrase is there again. The daemon looks in the keyring in the background, so a locked keyring
+  never holds it up.
+
 ## [0.5.2] - 2026-11-27
 
 ### Fixed
