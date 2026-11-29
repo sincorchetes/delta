@@ -1,6 +1,7 @@
 import pytest
 
 from delta.application.repository_setup import RepositorySetup
+from delta.domain.errors import PassphraseError, missing_passphrase
 from delta.domain.repository import Encryption, Repository
 
 
@@ -108,13 +109,45 @@ def test_a_failed_adoption_without_a_previous_secret_leaves_nothing():
     assert store.data == {}
 
 
-def test_adopting_needs_a_passphrase_and_encryption():
+def test_adopting_needs_encryption():
     store, engine = FakeStore(), OpeningEngine()
-    with pytest.raises(ValueError):
-        RepositorySetup(engine, store).adopt(REPO, "")
     with pytest.raises(ValueError):
         RepositorySetup(engine, store).adopt(Repository("/r", Encryption.NONE), "x")
     assert store.data == {} and engine.listed == []
+
+
+def test_adopting_without_a_passphrase_uses_the_one_the_keyring_holds():
+    store, engine = FakeStore({REPO.location: "kept"}), OpeningEngine()
+
+    RepositorySetup(engine, store).adopt(REPO)
+
+    assert store.data == {REPO.location: "kept"} and engine.listed == [REPO] and engine.inited == []
+
+
+def test_adopting_without_a_passphrase_the_keyring_does_not_hold_says_so_and_touches_nothing():
+    store, engine = FakeStore(), OpeningEngine()
+
+    with pytest.raises(PassphraseError) as caught:
+        RepositorySetup(engine, store).adopt(REPO, "")
+
+    assert str(caught.value) == missing_passphrase() and store.data == {} and engine.listed == []
+
+
+def test_a_passphrase_that_is_given_beats_the_one_in_the_keyring():
+    store = FakeStore({REPO.location: "old"})
+
+    RepositorySetup(OpeningEngine(), store).adopt(REPO, "new")
+
+    assert store.data == {REPO.location: "new"}
+
+
+def test_the_keyring_passphrase_that_does_not_open_the_repository_stays_as_it_was():
+    store = FakeStore({REPO.location: "old"})
+
+    with pytest.raises(RuntimeError):
+        RepositorySetup(OpeningEngine(opens=False), store).adopt(REPO)
+
+    assert store.data == {REPO.location: "old"}
 
 
 def test_adopting_reports_when_the_newest_snapshot_was_made():

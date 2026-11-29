@@ -136,7 +136,6 @@ def test_an_unencrypted_repository_is_refused_in_these_words():
 
     assert said(ValueError, setup.create, plain) == "repositories must be encrypted"
     assert said(ValueError, setup.adopt, plain, "secret") == "repositories must be encrypted"
-    assert said(ValueError, setup.adopt, REPO, "") == "an existing repository needs its passphrase"
 
 
 def test_a_generated_passphrase_asks_for_its_32_bytes_itself(monkeypatch):

@@ -191,15 +191,27 @@ def test_a_wrong_passphrase_is_reported_and_not_kept(bus, world):
     assert store.data == {}
 
 
-def test_using_a_repository_needs_a_passphrase(bus, world):
-    _, _, repo = world
+def test_using_a_repository_with_no_passphrase_and_none_in_the_keyring_says_so(bus, world):
+    store, _, repo = _created(bus, world, "right one")
+    store.data.clear()
 
     _, finished, error = call_and_wait_finished(
         bus, "UseRepository", GLib.Variant("(ss)", (repo.location, ""))
     )
 
-    assert finished is None
-    assert error is not None and "InvalidArgument" in error
+    assert error is None and finished is not None and finished[1] is False
+    assert finished[2] == "The passphrase for this repository is not in the keyring."
+    assert store.data == {}
+
+
+def test_using_a_repository_with_no_passphrase_opens_it_with_the_one_in_the_keyring(bus, world):
+    store, runner, repo = _created(bus, world, "right one")
+
+    _, finished, _ = call_and_wait_finished(bus, "UseRepository", GLib.Variant("(ss)", (repo.location, "")))
+
+    assert finished is not None and finished[1] is True, finished
+    assert store.data == {repo.location: "right one"}
+    assert runner.list_snapshots(repo) == []
 
 
 def test_adopting_a_repository_makes_its_last_backup_known(bus, tmp_path):

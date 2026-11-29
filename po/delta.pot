@@ -303,10 +303,6 @@ msgstr ""
 msgid "repository setup is not available"
 msgstr ""
 
-#: src/delta/daemon/service.py:223
-msgid "An existing repository needs its passphrase."
-msgstr ""
-
 #: src/delta/daemon/service.py:251
 msgid "unlocking is not available"
 msgstr ""

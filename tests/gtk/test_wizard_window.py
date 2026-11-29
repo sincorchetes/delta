@@ -171,27 +171,67 @@ def test_a_changed_destination_leaves_the_folders_to_back_up_alone(change):
     assert change.done == 1 and change.settings.written == []
 
 
-def test_a_folder_with_a_repository_is_reopened_with_its_passphrase_instead_of_created(setup):
+MISSING = "The passphrase for this repository is not in the keyring."
+
+
+def at_a_repository(setup):
     wizard = setup.wizard
-    wizard._model.inspect = lambda path: PathState.REPOSITORY
     wizard._model.destination = setup.destination
     wizard._model.folders = ("/home/u/docs",)
     wizard._model.inspect = lambda path: PathState.REPOSITORY if path == setup.destination else PathState.NOT_EMPTY
-
     wizard._on_next(None)
     wizard._on_next(None)
-
-    summary = wizard._pages[Step.SUMMARY]
     assert wizard._model.step is Step.SUMMARY  # no recovery key to save: it has its own passphrase
-    assert summary._existing.get_visible() and not wizard._next.get_visible()
-    summary._existing_passphrase.set_text("old passphrase")
-    summary._existing_button.emit("clicked")
-    assert setup.client.asked("use_repository") == [(setup.destination, "old passphrase")]
+    return wizard, wizard._pages[Step.SUMMARY]
+
+
+def test_a_folder_with_a_repository_is_reopened_with_the_passphrase_of_the_keyring_without_asking(setup):
+    wizard, _summary = at_a_repository(setup)
+
+    assert setup.client.asked("use_repository") == [(setup.destination, "")]
     assert setup.client.asked("create_repository") == []
 
     setup.client.answer("use_repository", "job", None)
     setup.client.subscriptions["on_backup_finished"]("job", True, "")
     assert setup.done == 1 and setup.settings.written == [("backup-sources", ["/home/u/docs"])]
+
+
+def test_a_repository_whose_passphrase_the_keyring_lacks_asks_for_it_without_calling_that_a_problem(setup):
+    wizard, summary = at_a_repository(setup)
+    assert not wizard._next.get_visible()
+
+    setup.client.answer("use_repository", "job", None)
+    setup.client.subscriptions["on_backup_finished"]("job", False, MISSING)
+
+    assert summary._existing.get_visible() and not summary._problems.get_visible() and not wizard._busy
+    summary._existing_passphrase.set_text("old passphrase")
+    summary._existing_button.emit("clicked")
+    assert setup.client.asked("use_repository") == [(setup.destination, ""), (setup.destination, "old passphrase")]
+    assert setup.client.asked("create_repository") == []
+
+
+def test_a_passphrase_that_is_typed_and_refused_is_a_problem_to_read(setup):
+    wizard, summary = at_a_repository(setup)
+    setup.client.answer("use_repository", "job", None)
+    setup.client.subscriptions["on_backup_finished"]("job", False, MISSING)
+    summary._existing_passphrase.set_text("wrong")
+    summary._existing_button.emit("clicked")
+    setup.client.answer("use_repository", "job2", None)
+
+    setup.client.subscriptions["on_backup_finished"]("job2", False, "The passphrase is incorrect.")
+
+    assert summary._problems.get_text() == "The passphrase is incorrect." and summary._existing.get_visible()
+
+
+def test_the_keyring_is_tried_once_for_each_folder_not_every_time_the_summary_is_shown(setup):
+    wizard, _summary = at_a_repository(setup)
+    setup.client.answer("use_repository", "job", None)
+    setup.client.subscriptions["on_backup_finished"]("job", False, MISSING)
+
+    wizard._on_back(None)
+    wizard._on_next(None)
+
+    assert setup.client.asked("use_repository") == [(setup.destination, "")]
 
 
 def test_going_back_from_a_repository_to_a_new_folder_creates_again(setup):

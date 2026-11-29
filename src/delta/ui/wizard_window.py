@@ -9,6 +9,7 @@ gi.require_version("Gtk", "4.0")
 gi.require_version("Adw", "1")
 from gi.repository import Adw, Gtk
 
+from delta.domain.errors import is_missing_passphrase_message
 from delta.i18n import _
 from delta.ui.client import DeltaClient
 from delta.ui.disk import inspect_path
@@ -32,6 +33,7 @@ class SetupWizard(Adw.Window):
         self._touched: set[Step] = set()
         self._busy = False
         self._adopting = False
+        self._tried = ""  # the repository that was reopened with the passphrase of the keyring
         self._request: SetupRequest | None = None
         self._job: str | None = None
         self._finished: dict[str, tuple[bool, str]] = {}  # a result can beat the call's reply
@@ -70,8 +72,11 @@ class SetupWizard(Adw.Window):
         if self._model.step is Step.SUMMARY:
             self._pages[Step.SUMMARY].refresh()
             if self._model.reuses_repository:
-                self._request = self._model.request()
+                request = self._request = self._model.request()
                 self._pages[Step.SUMMARY].offer_existing(self._use_existing)
+                if request.location != self._tried:  # the passphrase may be in the keyring already: it is not asked for again
+                    self._tried = request.location
+                    self._use_existing("")
             else:
                 self._pages[Step.SUMMARY].hide_existing()
         self._stack.set_visible_child_name(self._model.step.value)
@@ -154,7 +159,7 @@ class SetupWizard(Adw.Window):
         self._job = None
         self._set_busy(False)
         summary = self._pages[Step.SUMMARY]
-        summary.show_problems([message])
+        summary.show_problems([] if self._adopting and is_missing_passphrase_message(message) else [message])  # it only asks
         if repository_exists(message) or self._adopting:
             summary.offer_existing(self._use_existing)  # a wrong passphrase must be retryable
         else:
