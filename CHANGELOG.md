@@ -5,6 +5,14 @@ and the versions follow [Semantic Versioning](https://semver.org/).
 
 ## [Unreleased]
 
+## [0.5.4] - 2026-11-29
+
+### Fixed
+
+- **The window tells the state of the passphrase of now, not the one of a read before.** The daemon looked in the keyring after
+  answering, so a window opened after a while still said that your files were protected, and the missing passphrase showed at the
+  next refresh. Now a read that finds its knowledge stale waits up to a quarter of a second for the keyring.
+
 ## [0.5.3] - 2026-11-29
 
 ### Changed
