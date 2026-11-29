@@ -232,7 +232,8 @@ class DeltaService:
 
     def _create_repository(self, parameters, invocation, adopt: bool = False) -> None:
         """Create: an empty passphrase is generated and never leaves the daemon.
-        Adopt: an existing repository, which needs its passphrase and is never re-initialised."""
+        Adopt: an existing repository, opened with the passphrase given or, with none, the one the keyring holds;
+        it is never re-initialised."""
         jobs, setup = self._jobs, self._setup
         if jobs is None or setup is None:
             invocation.return_dbus_error(
@@ -241,8 +242,6 @@ class DeltaService:
             return
         location, passphrase = parameters.unpack()
         try:
-            if adopt and not passphrase:
-                raise ValueError(_("An existing repository needs its passphrase."))
             repo = Repository(location)
         except ValueError as err:
             invocation.return_dbus_error(ERROR_INVALID_ARGUMENT, str(err))

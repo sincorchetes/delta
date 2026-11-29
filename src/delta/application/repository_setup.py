@@ -4,7 +4,7 @@ import secrets
 
 from delta.application.ports import BackupEngine, RepositoryIdentity, SecretStore
 from delta.application.snapshot_service import newest_timestamp
-from delta.domain.errors import DeltaError
+from delta.domain.errors import DeltaError, PassphraseError, missing_passphrase
 from delta.domain.repository import Encryption, Repository
 
 
@@ -45,18 +45,20 @@ class RepositorySetup:
             raise
         self._remember(repo)
 
-    def adopt(self, repo: Repository, passphrase: str) -> int:
-        """Use a repository that already exists: it must open with this passphrase.
+    def adopt(self, repo: Repository, passphrase: str = "") -> int:
+        """Use a repository that already exists: it must open with this passphrase, or with the one the keyring
+        already holds for it when none is given (and if it holds none, that is what is said).
 
         Never runs `borg init`. The keyring is restored if the repository does not open.
         Returns when its newest snapshot was made (epoch seconds, 0 if empty).
         """
         if repo.encryption is Encryption.NONE:
             raise ValueError("repositories must be encrypted")
-        if not passphrase:
-            raise ValueError("an existing repository needs its passphrase")
         previous = self._store.get(repo.location)
-        self._store.set(repo.location, passphrase)
+        secret = passphrase or previous
+        if not secret:
+            raise PassphraseError(missing_passphrase())
+        self._store.set(repo.location, secret)
         try:
             newest = newest_timestamp(self._engine.list_snapshots(repo))
         except Exception:

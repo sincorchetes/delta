@@ -315,10 +315,6 @@ msgstr "examinar copias no está disponible"
 msgid "repository setup is not available"
 msgstr "la configuración del repositorio no está disponible"
 
-#: src/delta/daemon/service.py:223
-msgid "An existing repository needs its passphrase."
-msgstr "Un repositorio existente necesita su contraseña."
-
 #: src/delta/daemon/service.py:251
 msgid "unlocking is not available"
 msgstr "el desbloqueo no está disponible"
