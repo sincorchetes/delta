@@ -1,3 +1,10 @@
+delta-backup (0.5.3-1) unstable; urgency=medium
+
+  * The window follows the keyring: it asks for the passphrase when it is gone from the keyring and goes back to normal when it is back.
+  * Choosing a folder that already holds the backups no longer asks for the passphrase if the keyring has it.
+
+ -- Álvaro Castillo <sincorchetes@gmail.com>  Sun, 29 Nov 2026 12:00:00 +0100
+
 delta-backup (0.5.2-1) unstable; urgency=medium
 
   * The daemon says in its log which repository it works on, and for which one the keyring has no passphrase.
