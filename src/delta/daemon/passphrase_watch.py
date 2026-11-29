@@ -10,6 +10,7 @@ from delta.domain.errors import DeltaError, is_missing_passphrase_message, missi
 from delta.domain.repository import Repository
 
 MAX_AGE_SECONDS = 10.0
+PATIENCE_SECONDS = 0.25  # the most a read waits for the keyring: it answers in a few milliseconds when it is awake
 log = logging.getLogger(__name__)
 
 
@@ -18,9 +19,10 @@ def _in_background(work: Callable[[], None]) -> None:
 
 
 class PassphraseWatch:
-    """Returns the last known answer at once and asks the keyring again in the background when it is stale or when told to.
+    """Asks the keyring again in the background when what it knows is stale or when told to, and gives the answer it has.
 
-    A keyring that is locked holds up a thread (libsecret waits for an answer), never the daemon.
+    When it is stale it waits a moment (`patience`) for the new answer, so that a window that opens after a while is not told what
+    was true some reads ago; a keyring that is slow or locked holds up a thread and that moment, never the daemon.
     What cannot be told (the keyring does not answer) counts as present: only an answer of "none" says it is missing.
     """
 
@@ -31,25 +33,30 @@ class PassphraseWatch:
         max_age: float = MAX_AGE_SECONDS,
         clock: Callable[[], float] = time.monotonic,
         spawn: Callable[[Callable[[], None]], None] = _in_background,
+        patience: float = PATIENCE_SECONDS,
     ) -> None:
         self._store = store
         self._repository = repository
         self._max_age = max_age
         self._clock = clock
         self._spawn = spawn
+        self._patience = patience
         self._known = True
         self._checked: float | None = None
         self._refreshing = False
+        self._answered = threading.Event()
 
     def present(self) -> bool:
         if self._checked is None or self._clock() - self._checked >= self._max_age:
             self.refresh()
+            self._answered.wait(self._patience)
         return self._known
 
     def refresh(self) -> None:
         """Look again, off the main loop."""
         if not self._refreshing:
             self._refreshing = True
+            self._answered.clear()
             self._spawn(self.look)
 
     def repository_changed(self) -> None:
@@ -68,6 +75,7 @@ class PassphraseWatch:
         finally:
             self._checked = self._clock()
             self._refreshing = False
+            self._answered.set()
 
     def shown(self, last_error: str) -> str:
         """What the window is told went wrong: no passphrase beats any other failure (nothing can be done without it), and
