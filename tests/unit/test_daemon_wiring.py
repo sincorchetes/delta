@@ -8,7 +8,7 @@ from delta.daemon import main
 from delta.daemon.job_runner import JobRunner
 from delta.domain.errors import DeltaError
 from delta.domain.repository import Repository
-from daemon_wiring_support import Engine, Reloader, Service, Snapshots
+from daemon_wiring_support import Engine, Passphrases, Reloader, Service, Snapshots
 from daemon_wiring_support import daemon  # noqa: F401  (fixtures)
 
 
@@ -80,6 +80,15 @@ def test_with_settings_the_configuration_is_followed_and_rebuilt_on_change(daemo
     assert Service.built[0].reconfigured == [daemon.services]
     assert Service.built[0].closed == [("repository-changed", False)]
     assert daemon.services.mounters == [daemon._mounter, daemon._mounter]
+    assert Passphrases.instances[0].refreshes == 1  # the keyring is asked again for the repository that is now the one
+
+
+def test_the_keyring_is_watched_for_the_repository_that_is_configured(daemon):
+    daemon._on_bus_acquired("connection", "io.github.sincorchetes.Delta.Service1")
+
+    watch = Passphrases.instances[0]
+    assert Service.built[0].extras["passphrases"] is watch
+    assert watch.store == "keyring" and watch.repository is main.configured_repository
 
 
 def test_a_native_install_schedules_with_systemd_and_mounts_backups(daemon):

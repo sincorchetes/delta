@@ -21,6 +21,7 @@ from delta.daemon.drive_return import DriveReturn
 from delta.daemon.introspection import INTERFACE_NAME
 from delta.daemon.job_runner import JobRunner
 from delta.daemon.next_run import NextRunCache
+from delta.daemon.passphrase_watch import PassphraseWatch
 from delta.daemon.service import DeltaService
 from delta.daemon.stop_signals import watch_signal
 from delta.domain.errors import DeltaError
@@ -78,6 +79,7 @@ class DeltaDaemon:
         self._mounter = None
         self._mount_events = None
         self._jobs = None
+        self._passphrases = None
 
     def run(self) -> int:
         return self._app.run(None)
@@ -107,6 +109,7 @@ class DeltaDaemon:
         services, jobs = build_services(self._engine, self._mounter), JobRunner(connection, place.state)
         place.refresh()
         self._jobs = jobs
+        self._passphrases = PassphraseWatch(store, configured_repository)
         scheduler = (
             BackgroundScheduler(
                 TimerScheduler(self._start_scheduled, lambda: jobs.last_backup),
@@ -135,6 +138,7 @@ class DeltaDaemon:
             journal=FileJobJournal(),
             next_runs=NextRunCache(scheduler),
             on_cancel=self._engine.interrupt,
+            passphrases=self._passphrases,
         )
         self._mount_events = GioMountEvents()
         self._mount_events.watch(DriveReturn(lambda: jobs.status, self._service.start_scheduled_backup).on_mounted)
@@ -178,6 +182,7 @@ class DeltaDaemon:
         service = _required(self._service, "the service")
         service.close_browse(REASON_REPOSITORY_CHANGED, resume=False)
         service.reconfigure(build_services(_required(self._engine, "the engine"), self._mounter))
+        _required(self._passphrases, "the passphrase watch").repository_changed()
 
     def _on_name_lost(self, connection, name) -> None:
         self._app.release()
