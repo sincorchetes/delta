@@ -41,6 +41,7 @@ from delta.daemon.job_calls import (
 )
 from delta.daemon.job_runner import JobAlreadyRunning, JobRunner, Task
 from delta.daemon.next_run import NextRunCache
+from delta.daemon.passphrase_watch import PassphraseWatch
 from delta.daemon.query_calls import (
     list_changed,
     list_deleted,
@@ -82,8 +83,10 @@ class DeltaService:
         browse_control: BrowseController | None = None,
         check: CheckService | None = None,
         on_cancel: Callable[[], None] = lambda: None,
+        passphrases: PassphraseWatch | None = None,
     ) -> None:
         self._connection = connection
+        self._passphrases = passphrases
         self._browse = browse
         self._browse_control = browse_control
         self._preview = preview
@@ -245,7 +248,7 @@ class DeltaService:
             invocation.return_dbus_error(ERROR_INVALID_ARGUMENT, str(err))
             return
 
-        created, notes = self._on_repository_created, self._notifications
+        created, notes, passphrases = self._on_repository_created, self._notifications, self._passphrases
 
         def task(on_progress):
             try:
@@ -254,6 +257,8 @@ class DeltaService:
                 else:
                     setup.create(repo, passphrase or None)
                 jobs.clear_error()  # a repository that opens (new or not): the failure of the one before no longer applies
+                if passphrases is not None:
+                    passphrases.look()  # the window asks right after: it must not be told the old answer
             except DeltaError as err:
                 if notes is not None:
                     notes.repository_failed(str(err))
@@ -292,7 +297,8 @@ class DeltaService:
         if property_name == "NextBackup":
             return GLib.Variant("t", self._next_runs.value() if self._next_runs else 0)
         if property_name == "LastError":
-            return GLib.Variant("s", jobs.last_error if jobs else "")
+            error = jobs.last_error if jobs else ""
+            return GLib.Variant("s", error if self._passphrases is None else self._passphrases.shown(error))
         if property_name == "UnavailableReason":
             return GLib.Variant("s", jobs.reason if jobs else "")
         if property_name == "CanMount":

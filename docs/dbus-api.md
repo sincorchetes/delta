@@ -78,7 +78,10 @@ Long operations return a `job_id` at once and end with a signal. **There is only
 - `NextBackup` t: the epoch of the next scheduled backup (0 = unknown or not scheduled). It is read from the scheduler's timer and
   cached for up to 60 s; the first read after starting can return 0.
 - `LastError` s: the reason for the failure of the last *backup* (empty if the last one went well; restores do not change it). An
-  interrupted backup leaves "interrupted; it will be resumed" here until the next one finishes.
+  interrupted backup leaves "interrupted; it will be resumed" here until the next one finishes. The one exception follows the
+  keyring: while it holds no passphrase for the repository (seen again every 10 s, in the background) this is "The passphrase for
+  this repository is not in the keyring.", whatever the last backup did, and it ends when the passphrase is back, even if the
+  last backup failed for lack of it.
 
 ## Errors
 

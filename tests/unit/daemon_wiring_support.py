@@ -134,6 +134,19 @@ class Watch:
         self.looks += 1
 
 
+class Passphrases:
+    """Stands in for PassphraseWatch: the keyring and the repository it was given, and how often it was told to look."""
+
+    instances: list = []
+
+    def __init__(self, store, repository):
+        self.store, self.repository, self.refreshes = store, repository, 0
+        Passphrases.instances.append(self)
+
+    def repository_changed(self):
+        self.refreshes += 1
+
+
 class Control:
     """Stands in for BrowseController: remembers what it was given."""
 
@@ -151,7 +164,7 @@ class Notes(tuple):
 
 @pytest.fixture
 def daemon(monkeypatch):
-    Watch.instances = []
+    Watch.instances, Passphrases.instances = [], []
     Engine.instances, Service.built, Reloader.instances, Service.resumes = [], [], [], False
     services = SimpleNamespace(preview=Preview(), snapshots=Snapshots(), mounters=[])
     monkeypatch.setattr(main, "LibsecretStore", lambda: "keyring")
@@ -161,6 +174,7 @@ def daemon(monkeypatch):
     monkeypatch.setattr(main, "GioMountEvents", MountEvents)
     monkeypatch.setattr(main, "LocalDestination", lambda: "probe")
     monkeypatch.setattr(main, "DestinationWatch", Watch)
+    monkeypatch.setattr(main, "PassphraseWatch", Passphrases)
     monkeypatch.setattr(main, "ProcMountUsage", lambda: "usage")
     monkeypatch.setattr(main, "BrowseController", Control)
 
