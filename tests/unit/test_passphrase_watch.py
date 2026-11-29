@@ -1,5 +1,6 @@
 """The keyring is looked at in the background: asking whether the passphrase is there never waits for it."""
 
+import threading
 import time
 
 import pytest
@@ -52,7 +53,7 @@ def parts():
 
 def watch_of(parts, repository=lambda: REPO):
     store, later, clock = parts
-    return PassphraseWatch(store, repository, max_age=10.0, clock=clock, spawn=later)
+    return PassphraseWatch(store, repository, max_age=10.0, clock=clock, spawn=later, patience=0)
 
 
 def test_the_passphrase_counts_as_there_until_the_first_look_has_run(parts):
@@ -190,6 +191,29 @@ def test_any_other_failure_is_told_as_it_was(parts):
 
     assert watch.shown("disk full") == "disk full"
     assert watch.shown("") == ""
+
+
+def test_a_stale_read_waits_for_the_new_answer_when_the_keyring_is_quick():
+    watch = PassphraseWatch(Store({}), lambda: REPO)
+
+    assert watch.present() is False  # the first read already tells, not the one after it
+
+
+def test_a_stale_read_does_not_wait_longer_than_its_patience_for_a_slow_keyring():
+    gate = threading.Event()
+
+    class Slow(Store):
+        def get(self, key):
+            gate.wait(5)
+            return super().get(key)
+
+    watch = PassphraseWatch(Slow({}), lambda: REPO, patience=0.05)
+    try:
+        assert watch.present() is True  # not known yet: nothing is said to be missing
+    finally:
+        gate.set()
+
+    assert watch._answered.wait(5) and watch.present() is False  # the look ended on its own thread
 
 
 def test_by_default_the_look_runs_on_a_thread_of_its_own():
