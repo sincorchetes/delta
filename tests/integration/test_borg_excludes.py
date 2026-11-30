@@ -94,10 +94,17 @@ def test_an_excluded_single_file_is_skipped(world):
     assert backed_up(runner, repo, root, tmp_path, [root / "secret.txt"]) == {"notes.txt"}
 
 
-def test_the_cache_of_a_flatpak_app_is_skipped_but_not_its_data(world):
+def test_caches_and_the_record_borg_rewrites_are_skipped_but_not_the_data_of_a_flatpak_app(world):
     runner, repo, _, tmp_path = world
     home = tmp_path / "home"
-    for folder in (".cache/x", ".var/app/org.x.App/cache/deep", ".var/app/org.x.App/data", ".var/app/org.x.App/cached"):
+    folders = (
+        ".cache/x",
+        ".config/borg/security/id",
+        ".var/app/org.x.App/cache/deep",
+        ".var/app/org.x.App/data",
+        ".var/app/org.x.App/cached",
+    )
+    for folder in folders:
         (home / folder).mkdir(parents=True)
         (home / folder / "f").write_text("x")
 
