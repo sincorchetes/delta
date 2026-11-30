@@ -105,3 +105,9 @@ def test_the_debian_rules_use_the_meson_build_and_the_copyright_names_the_licenc
     assert "--buildsystem=meson" in read("debian/rules")
     assert "License: GPL-3+" in read("debian/copyright")
     assert "GPL-3.0-or-later" in read("meson.build")
+
+
+def test_upgrading_the_rpm_restarts_the_daemon_that_is_running():
+    spec = read("packaging/rpm/delta-backup.spec")
+
+    assert "\n%postun\n" in spec and "%systemd_user_postun_with_restart delta.service\n" in spec

@@ -107,6 +107,10 @@ sed -i '1s|^#!.*|#!%{__python3}|' %{buildroot}%{_bindir}/delta-ui %{buildroot}%{
 %{_userunitdir}/delta-backup.service
 %{_userunitdir}/delta.timer
 
+%postun
+# An upgrade leaves the old daemon running (it holds the old code until it stops): restart it for each logged-in user.
+%systemd_user_postun_with_restart delta.service
+
 %changelog
 * Sun Nov 29 2026 Álvaro Castillo <sincorchetes@gmail.com> - 0.5.4-1
 - The window tells the state of the passphrase of now, not the one of a read before: a window opened after a while no longer says that your files are protected when the passphrase is gone from the keyring
