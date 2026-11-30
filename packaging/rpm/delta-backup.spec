@@ -2,7 +2,7 @@
 %global appid io.github.sincorchetes.Delta
 
 Name:           delta-backup
-Version:        0.5.4
+Version:        0.5.5
 Release:        1%{?dist}
 Summary:        Time travel for your files in GNOME, with BorgBackup
 License:        GPL-3.0-or-later
@@ -112,6 +112,10 @@ sed -i '1s|^#!.*|#!%{__python3}|' %{buildroot}%{_bindir}/delta-ui %{buildroot}%{
 %systemd_user_postun_with_restart delta.service
 
 %changelog
+* Mon Nov 30 2026 Álvaro Castillo <sincorchetes@gmail.com> - 0.5.5-1
+- A backup no longer ends with a warning about Borg's own files: its record of the repositories (~/.config/borg/security) is skipped
+- Upgrading the rpm restarts the daemon that is running, so a fix takes effect without restarting it by hand
+
 * Sun Nov 29 2026 Álvaro Castillo <sincorchetes@gmail.com> - 0.5.4-1
 - The window tells the state of the passphrase of now, not the one of a read before: a window opened after a while no longer says that your files are protected when the passphrase is gone from the keyring
 
