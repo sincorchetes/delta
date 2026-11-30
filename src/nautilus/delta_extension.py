@@ -37,7 +37,7 @@ ATTRIBUTE = "delta_backup"
 SAVED, PENDING = "saved", "pending"
 PENDING_EMBLEM = "emblem-synchronizing"
 # What the daemon never backs up on its own (daemon/composition.py DEFAULT_EXCLUDES).
-DEFAULT_EXCLUDES = (".cache", ".local/share/Trash", ".var/app/*/cache")
+DEFAULT_EXCLUDES = (".cache", ".local/share/Trash", ".var/app/*/cache", ".config/borg/security")
 
 
 def flatpak_share_dirs(user_data_dir=None) -> list[str]:

@@ -13,6 +13,8 @@ from nautilus_extension_support import extension, home  # noqa: F401  (fixtures)
         ("/home/ana/.cache/x/y", (), (), False),  # what the daemon never backs up
         ("/home/ana/.local/share/Trash/files/old", (), (), False),
         ("/home/ana/.var/app/org.x.App/cache/y", (), (), False),  # the cache of a Flatpak app
+        ("/home/ana/.config/borg/security/id/nonce", (), (), False),  # what Borg rewrites while it backs up
+        ("/home/ana/.config/borg/keys/k", (), (), True),
         ("/home/ana/.var/app/org.x.App/data/y", (), (), True),  # its data is backed up
         ("/home/ana/.var/app/org.x.App/cached", (), (), True),  # a similar name
         ("/home/ana/Pictures/me.jpg", ("~/Pictures",), (), True),

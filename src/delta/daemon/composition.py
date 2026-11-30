@@ -32,8 +32,9 @@ from delta.infrastructure.settings import (
 
 log = logging.getLogger(__name__)
 
-# Borg patterns under the home folder: a Flatpak app keeps its cache in ~/.var/app/<id>/cache, not in ~/.cache.
-DEFAULT_EXCLUDES = (".cache", ".local/share/Trash", ".var/app/*/cache")
+# Borg patterns under the home folder: a Flatpak app keeps its cache in ~/.var/app/<id>/cache, not in ~/.cache. Borg rewrites
+# its own record of each repository (~/.config/borg/security) while it backs up, which made every backup end with a warning.
+DEFAULT_EXCLUDES = (".cache", ".local/share/Trash", ".var/app/*/cache", ".config/borg/security")
 
 
 @dataclass(frozen=True)
