@@ -191,7 +191,7 @@ def daemon(monkeypatch):
     monkeypatch.setattr(main, "RepositorySetup", lambda engine, store, identity: ("setup", store, identity))
     monkeypatch.setattr(main, "SettingsRepositoryIdentity", lambda: "identity")
     monkeypatch.setattr(main, "BackupNotifications", lambda notifier: Notes(("notifications", notifier)))
-    monkeypatch.setattr(main, "GioNotifier", lambda app, opener: ("notifier", app, opener))
+    monkeypatch.setattr(main, "GioNotifier", lambda app, opener, wait_for: ("notifier", app, opener, wait_for))
     monkeypatch.setattr(main, "FileJobJournal", lambda: "journal")
     monkeypatch.setattr(main, "NextRunCache", lambda scheduler: ("next", scheduler))
     monkeypatch.setattr(main, "DeltaService", Service)

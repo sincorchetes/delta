@@ -30,7 +30,7 @@ from delta.infrastructure.background_scheduler import BackgroundScheduler
 from delta.infrastructure.borg_mounter import BorgMounter
 from delta.infrastructure.borg_runner import BorgRunner
 from delta.infrastructure.file_job_journal import FileJobJournal
-from delta.infrastructure.gio_notifier import GioNotifier
+from delta.infrastructure.gio_notifier import NOTIFICATION_SERVICE, GioNotifier
 from delta.infrastructure.libsecret_store import LibsecretStore
 from delta.infrastructure.local_destination import LocalDestination
 from delta.infrastructure.proc_mount_usage import ProcMountUsage
@@ -118,7 +118,8 @@ class DeltaDaemon:
             if sandboxed
             else SystemdScheduler()
         )
-        notifications = BackupNotifications(GioNotifier(self._app, open_ui))
+        shell = None if sandboxed else NOTIFICATION_SERVICE  # the portal is always there; the shell is not, at login
+        notifications = BackupNotifications(GioNotifier(self._app, open_ui, shell))
         self._service = DeltaService.from_services(
             connection,
             services,
