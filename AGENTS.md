@@ -96,7 +96,7 @@ run them and does not ask whether it may**: it gives the maintainer the **comple
 It is for **installing** Delta, not for developing it (that is devenv). Like every other distribution, it uses what the
 packaging of its channel ships: the `python3` of the nixpkgs it is built with and its `pygobject3`, **not** the pins of `uv.lock`
 (`nix/python.nix` has no versions or hashes, and `tests/unit/test_nix_module.py` keeps it so). The CI builds it on `nixos-unstable`
-and on the current stable release (`nixos-26.05` today: raise it when a new one comes out). New files have to be added to git so
+and on the current stable release (`nixos-26.11` today: raise it when a new one comes out). New files have to be added to git so
 that the flake sees them.
 
 ### Known traps (do not "fix" what already works)

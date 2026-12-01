@@ -71,8 +71,8 @@ builds and is deployed from `main`.
       that had not started up, and one a test that laid a page out twice. Neither was a fault of the application; both are fixed,
       and the workflow now prints none.
 - [x] **Nix on two channels:** the Distributions workflow builds the package and the NixOS module on `nixos-unstable` and
-      `nixos-26.05` with the libraries of each (no `uv.lock` pins), and both are green. When `nixos-26.11` is out, move the stable
-      leg to it.
+      `nixos-26.11` (the stable leg moved from `nixos-26.05` on 2026-12-01, when 26.11 came out) with the libraries of each (no
+      `uv.lock` pins). Raise it when the next stable release comes out.
 - [x] **Package smoke** (`package-smoke.yml`): the eight distributions install the package from its repository, make a backup and
       restore a file, and all pass with 0.1.3. After a release it waits (up to three hours: Fedora, with two architectures, took more
       than 90 minutes to publish) for OBS to build the version of the tag. It does not cover the AUR (Arch builds its package from
