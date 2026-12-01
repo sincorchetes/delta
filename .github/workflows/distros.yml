@@ -133,7 +133,7 @@ jobs:
     strategy:
       fail-fast: false
       matrix:
-        channel: [nixos-unstable, nixos-26.05]
+        channel: [nixos-unstable, nixos-26.11]
     steps:
       - uses: actions/checkout@v7
 

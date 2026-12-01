@@ -5,7 +5,7 @@
 #
 # `channel` is the branch of nixpkgs to build with (null: the one the flake locks).
 #
-#   nix build --impure --expr 'import ./scripts/ci/nixos-module-check.nix { withFlake = true; channel = "nixos-26.05"; }'
+#   nix build --impure --expr 'import ./scripts/ci/nixos-module-check.nix { withFlake = true; channel = "nixos-26.11"; }'
 { withFlake, channel ? null }:
 
 let
@@ -17,7 +17,7 @@ let
     services.delta.enable = true;
     fileSystems."/" = { device = "/dev/vda"; fsType = "ext4"; };
     boot.loader.grub.enable = false;
-    system.stateVersion = "26.05";
+    system.stateVersion = "26.11";
   };
 
   nixos =
