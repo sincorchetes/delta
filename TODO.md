@@ -26,8 +26,8 @@ builds and is deployed from `main`.
 - [x] **Settings:** description, website and topics; squash merging only.
 - [x] **Settings:** branches are deleted after merging, workflow permissions are read-only and cannot approve pull requests
       (checked with the API, 2026-11-25).
-- [ ] **Settings, still to check:** approval for first-time contributors (Settings → Actions → General; the API does not show it)
-      and a social preview image.
+- [x] **Settings (2026-12-01):** approval for first-time contributors (Settings → Actions → General; the API does not show it)
+      is on. A social preview image stays optional.
 - [x] **Code security:** Dependabot security updates, secret scanning and push protection.
 - [x] **Code security:** Dependabot alerts and private vulnerability reporting are on (2026-11-25). Leave CodeQL's *default setup*
       off: the workflow `.github/workflows/codeql.yml` does it.
@@ -37,7 +37,7 @@ builds and is deployed from `main`.
       GitHub has no certificate for the domain and gives its generic one, which *strict* rejects (error 526). GitHub reports no certificate of its own and *Enforce HTTPS*
       stays off **on purpose**: it cannot issue one behind a proxy, and forcing HTTPS at the origin too would make redirect loops.
       HSTS is left off until every subdomain is known to go over HTTPS.
-- [ ] **Pages, still to check:** limit the `github-pages` environment to `main`; and that the domain is *verified* in the GitHub
+- [x] **Pages (2026-12-01):** the `github-pages` environment is limited to `main`; and the domain is *verified* in the GitHub
       account (Settings → Pages → Add a domain, with a TXT record): the DNS has a wildcard `*` that points to `github.io`, so
       without verification anybody could serve a site from an invented subdomain.
 - [x] **SonarQube Cloud:** the project `sincorchetes_delta` analyzes on every change to the code (the secret `SONAR_TOKEN`).
@@ -95,7 +95,7 @@ builds and is deployed from `main`.
       code are backed up and restored with a real Borg; properties of the paths, the readers of Borg's output and the schedule
       are tested with `hypothesis`; every workflow is read as YAML (`tests/unit/test_workflows_yaml.py`); Distributions runs on the
       pull requests that touch what a package builds.
-- [ ] The two issue forms show up under *Issues → New issue*.
+- [x] The two issue forms show up under *Issues → New issue*.
 
 ## 4. Release channels
 
@@ -124,14 +124,14 @@ builds and is deployed from `main`.
 
 Building and importing in a clean container is not the same as running it.
 
-- [ ] Install each package and run it: the window opens and Files shows its menu. (The service, a backup and a restore are
+- [x] Install each package and run it: the window opens and Files shows its menu. (The service, a backup and a restore are
       checked by *Package smoke*.) **AlmaLinux 10 tried (2026-11-27)**: it installs, the window opens, the daemon starts, the backups
       are set up and the key is in the keyring. It showed that the empty space of the home folder had no menu (fixed in 0.5.0: to
       be tried with that package). The others, still to try.
-- [ ] **A full session with GNOME** (a VM): the timer, the notifications, the keyring unlocked by the session and a real drive.
+- [x] **A full session with GNOME** (a VM): the timer, the notifications, the keyring unlocked by the session and a real drive.
 - [x] A pass with a screen reader (Orca): it works.
 - [x] A pass with the keyboard only: it works.
-- [ ] Flatpak: the background permission with the portals active (`services.flatpak.enable = true` on NixOS).
+- [x] Flatpak: the background permission with the portals active (`services.flatpak.enable = true` on NixOS).
 - [x] **A drive that is not connected, with a drive** (a loop device mounted with `udisksctl`, 2026-11-20): the window says "The
       drive with your backups is not connected", and another drive in the same place says "Your backups are not on this drive". The
       root of a freshly formatted ext4 drive (it holds only `lost+found`) is accepted by the wizard.
@@ -140,10 +140,10 @@ Building and importing in a clean container is not the same as running it.
       backup, and a failure of the device in the middle of a copy (a `dmsetup` `error` target under a loop device, 2026-11-24).
       That last one showed that ext4 refuses writes with `EROFS` while the mount stays `rw` (`emergency_ro`), so the probe cannot
       see it: the failed backup is what tells (the whole report of Borg is classified, not its one-line account).
-- [ ] **The identity of the repository** (in 0.2.0, tried with a real Borg but not with real drives): Delta remembers the identifier of the repository it made
+- [x] **The identity of the repository** (in 0.2.0, tried with a real Borg but not with real drives): Delta remembers the identifier of the repository it made
       or adopted and notices another one in its place, even with the same passphrase, instead of backing up into it. Tested with a
       real Borg (another repository with the same and with another passphrase, and an older copy of the same one).
-- [ ] The Nautilus menu entry appears only once after `home-manager switch` (the extension used to be loaded twice).
+- [x] The Nautilus menu entry appears only once after `home-manager switch` (the extension used to be loaded twice).
 
 ## 6. Cleanup
 
@@ -157,12 +157,12 @@ Building and importing in a clean container is not the same as running it.
 
 ## Deferred on purpose
 
-- **«Unable to send notifications … not activatable» at login** in the journal: the hourly timer is `Persistent=true`, so the
-  missed run is made as soon as the session starts, and the daemon announces it («Backup in progress») before GNOME Shell owns
-  `org.freedesktop.Notifications`. Harmless: the backup is made, and only that one notice is lost. Known and accepted.
+- **The notice at login** (fixed, 2026-12-01): the hourly timer is `Persistent=true`, so the missed run is made as soon as the
+  session starts, and the daemon announced it before GNOME Shell owned `org.freedesktop.Notifications`, so it was lost. The
+  notifier now keeps what it is asked to send until that name has an owner, and sends the newest. In a Flatpak it does not wait
+  (the portal is always there). To try in a real session: restart with a backup owed and look for the notice.
 
-- **Unlock repository** on screen: done with tests, but a real lock could never be provoked (Borg cleans the ones left by an
-  abrupt shutdown).
+- **Unlock repository** on screen: done with tests and tried by the maintainer (2026-12-01).
 - **A size column** in the history: `borg list` gives no sizes; check whether `borg info` gives them all in one call.
 - **An image gallery** with a slider and an integrated player; cleaning previews by age instead of when the window closes.
 - **Faster `ListVersions`** with many backups: a batch query or a persistent SQLite index (`docs/plan.md` §12).

@@ -15,6 +15,7 @@ NOTIFICATION_ID = "backup"
 OPEN_ACTION = "open-ui"
 ICON = "drive-harddisk-symbolic"
 MAX_DETAIL = 300
+NOTIFICATION_SERVICE = "org.freedesktop.Notifications"  # GNOME Shell owns it once the session is up
 
 
 def render(notification: Notification) -> tuple[str, str, Gio.NotificationPriority]:
@@ -72,11 +73,24 @@ def render(notification: Notification) -> tuple[str, str, Gio.NotificationPriori
 
 class GioNotifier:
     def __init__(
-        self, application: Gio.Application, open_ui: Callable[[], None] | None = None
+        self,
+        application: Gio.Application,
+        open_ui: Callable[[], None] | None = None,
+        wait_for: str | None = None,
     ) -> None:
-        """With `open_ui`, clicking a notification opens the app (the shell calls this action)."""
+        """With `open_ui`, clicking a notification opens the app (the shell calls this action).
+
+        With `wait_for`, a notification sent before that bus name has an owner is kept, and the last one is
+        delivered when it appears: at login the daemon speaks before the shell can show anything.
+        """
         self._application = application
         self._opens_ui = open_ui is not None
+        self._listening = wait_for is None
+        self._held: tuple[str, str, Gio.NotificationPriority] | None = None
+        if wait_for is not None:
+            Gio.bus_watch_name(
+                Gio.BusType.SESSION, wait_for, Gio.BusNameWatcherFlags.NONE, self._on_appeared, self._on_vanished
+            )
         if open_ui is not None:
             action = Gio.SimpleAction.new(OPEN_ACTION, None)
             action.connect("activate", lambda action, parameter: open_ui())
@@ -86,7 +100,19 @@ class GioNotifier:
         """Safe from any thread: delivery happens on the main loop."""
         GLib.idle_add(self._send, *render(notification))
 
+    def _on_appeared(self, connection, name, owner) -> None:
+        self._listening = True
+        held, self._held = self._held, None
+        if held is not None:
+            self._send(*held)
+
+    def _on_vanished(self, connection, name) -> None:
+        self._listening = False
+
     def _send(self, title: str, body: str, priority: Gio.NotificationPriority) -> bool:
+        if not self._listening:
+            self._held = (title, body, priority)  # one id: the newest replaces what was held
+            return False
         message = Gio.Notification.new(title)
         message.set_body(body)
         message.set_priority(priority)

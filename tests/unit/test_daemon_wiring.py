@@ -41,6 +41,7 @@ def test_the_bus_is_served_with_the_services_the_configuration_builds(daemon):
     assert service.extras["setup"] == ("setup", "keyring", "identity")
     assert service.extras["journal"] == "journal" and service.extras["next_runs"] == ("next", "scheduler")
     assert service.extras["notifications"][1][2] is main.open_ui
+    assert service.extras["notifications"][1][3] == "org.freedesktop.Notifications"  # held until the shell is up
     assert Engine.instances[0].secrets == "keyring"
     assert daemon.services.preview.cleared == 1  # what a daemon that was killed left behind
 
@@ -113,6 +114,7 @@ def test_in_a_flatpak_the_daemon_keeps_the_time_itself_and_mounts_nothing(daemon
     assert portal == ("portal", "connection")  # the portal is asked over the daemon's own bus connection
     assert daemon.services.mounters == [None] and daemon._mounter is None
     assert service.extras["browse_control"].args[4] is None  # no sleep or lock to wait for: nothing is mounted
+    assert service.extras["notifications"][1][3] is None  # the portal takes them: no shell to wait for
     assert last_backup() == daemon._jobs.last_backup == 1234  # what the daemon learnt from the repository
     trigger()
     assert service.scheduled == 1  # the schedule asks the service, not D-Bus
