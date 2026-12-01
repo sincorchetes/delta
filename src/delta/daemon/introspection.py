@@ -29,6 +29,10 @@ INTERFACE_XML = """
     <method name="ListSnapshots">
       <arg name="snapshots" type="aa{sv}" direction="out"/>
     </method>
+    <method name="SnapshotSize">
+      <arg name="snapshot_id" type="s" direction="in"/>
+      <arg name="size" type="t" direction="out"/>
+    </method>
     <method name="ListVersions">
       <arg name="path" type="s" direction="in"/>
       <arg name="versions" type="aa{sv}" direction="out"/>

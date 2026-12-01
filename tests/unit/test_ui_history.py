@@ -29,6 +29,12 @@ def test_an_old_backup_is_described_in_days():
     assert row.ago == "3 days ago"
 
 
+def test_a_row_keeps_the_id_the_size_is_asked_by_and_has_no_size_until_it_is_measured():
+    (row,) = build_history(rows(epoch(17)), NOW)
+
+    assert (row.id, row.size) == ("id0", "")
+
+
 def test_no_backups_gives_an_empty_table():
     assert build_history([], NOW) == []
 

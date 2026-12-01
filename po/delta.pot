@@ -240,6 +240,11 @@ msgstr ""
 msgid "unexpected borg list output: {error}"
 msgstr ""
 
+#: src/delta/infrastructure/borg_parsing.py:45
+#, python-brace-format
+msgid "unexpected borg info output: {error}"
+msgstr ""
+
 #: src/delta/domain/paths.py:12
 #, python-brace-format
 msgid "source must be inside {base}"
@@ -548,6 +553,10 @@ msgstr ""
 
 #: src/delta/ui/history_window.py:51
 msgid "Age"
+msgstr ""
+
+#: src/delta/ui/history_window.py:59
+msgid "Size"
 msgstr ""
 
 #: src/delta/ui/history_window.py:52

@@ -28,6 +28,61 @@ def test_the_history_waits_for_the_daemon_then_lists_the_backups(client):
     assert window._store.get_item(0).name == "second"  # newest first
 
 
+def listed(client, window, count=3):
+    client.answer(
+        "list_snapshots",
+        [{"id": f"id{n}", "name": f"snap{n}", "time": 1_700_000_000 + n * 1000} for n in range(count)],
+        None,
+    )
+    return window
+
+
+def sizes(window):
+    return [window._store.get_item(n).size for n in range(window._store.get_n_items())]
+
+
+def test_the_sizes_fill_in_one_backup_at_a_time_newest_first(client):
+    window = listed(client, HistoryWindow(None, client))
+
+    assert client.asked("snapshot_size") == [("id2",)] and sizes(window) == ["", "", ""]
+    client.answer("snapshot_size", 1_500_000, None)
+
+    assert sizes(window) == ["1.5 MB", "", ""]
+    assert client.asked("snapshot_size") == [("id2",), ("id1",)]  # the next is asked only once this one answered
+    client.answer("snapshot_size", 12, None)
+    client.answer("snapshot_size", 2_000_000_000, None)
+
+    assert [window._store.get_item(n).name for n in range(3)] == ["snap2", "snap1", "snap0"]
+    assert sizes(window) == ["1.5 MB", "12 bytes", "2.0 GB"]
+    assert len(client.asked("snapshot_size")) == 3  # nothing is asked after the last
+
+
+def test_a_size_that_cannot_be_read_stops_the_rest_and_leaves_the_list_as_it_was(client):
+    window = listed(client, HistoryWindow(None, client))
+
+    client.answer("snapshot_size", None, "the repository is locked")
+
+    assert len(client.asked("snapshot_size")) == 1
+    assert sizes(window) == ["", "", ""] and window._stack.get_visible_child_name() == "list"
+
+
+def test_nothing_is_measured_when_there_are_no_backups(client):
+    window = HistoryWindow(None, client)
+
+    client.answer("list_snapshots", [], None)
+
+    assert client.asked("snapshot_size") == [] and window._stack.get_visible_child_name() == "empty"
+
+
+def test_a_closed_window_asks_for_no_more_sizes(client):
+    window = listed(client, HistoryWindow(None, client))
+
+    window.emit("close-request")  # close() does nothing to a window that was never shown
+    client.answer("snapshot_size", 10, None)
+
+    assert len(client.asked("snapshot_size")) == 1 and sizes(window) == ["", "", ""]
+
+
 def test_the_history_says_why_old_backups_are_not_in_it(client):
     window = HistoryWindow(None, client)
     listing = window._stack.get_child_by_name("list")
@@ -82,9 +137,9 @@ def test_the_table_cells_show_the_chosen_attribute(monkeypatch):
 
 
 def test_the_history_module_builds_rows_from_history_rows():
-    row = Row.of(SimpleNamespace(name="a", when="b", ago="c"))
+    row = Row.of(SimpleNamespace(name="a", when="b", ago="c", size="d"))
 
-    assert (row.name, row.when, row.ago) == ("a", "b", "c") and history_window.Row is Row
+    assert (row.name, row.when, row.ago, row.size) == ("a", "b", "c", "d") and history_window.Row is Row
 
 
 def test_nothing_deleted_is_said_and_nothing_is_asked(restoring, client, dialogs):

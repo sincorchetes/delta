@@ -29,6 +29,7 @@ def test_declared_methods_match_draft_api():
         "CancelCheck",
         "UseRepository",
         "ListSnapshots",
+        "SnapshotSize",
         "ListVersions",
         "ListFolder",
         "SearchFolder",

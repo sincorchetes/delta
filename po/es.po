@@ -252,6 +252,11 @@ msgstr "La contraseña de este repositorio no está en el llavero."
 msgid "unexpected borg list output: {error}"
 msgstr "salida inesperada de borg list: {error}"
 
+#: src/delta/infrastructure/borg_parsing.py:45
+#, python-brace-format
+msgid "unexpected borg info output: {error}"
+msgstr "salida inesperada de borg info: {error}"
+
 #: src/delta/domain/paths.py:12
 #, python-brace-format
 msgid "source must be inside {base}"
@@ -571,6 +576,10 @@ msgstr "Fecha"
 #: src/delta/ui/history_window.py:51
 msgid "Age"
 msgstr "Antigüedad"
+
+#: src/delta/ui/history_window.py:59
+msgid "Size"
+msgstr "Tamaño"
 
 #: src/delta/ui/history_window.py:52
 msgid "Name"

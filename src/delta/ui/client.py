@@ -41,6 +41,12 @@ class DeltaClient:
         """Rows with `id`, `name` and `time` (epoch seconds)."""
         self._call(INTERFACE, "ListSnapshots", None, reply, lambda value: value.unpack()[0])
 
+    def snapshot_size(self, snapshot: str, reply: Reply) -> None:
+        """Bytes the files of one backup add up to (the daemon asks borg once per backup)."""
+        self._call(
+            INTERFACE, "SnapshotSize", GLib.Variant("(s)", (snapshot,)), reply, lambda value: value.unpack()[0]
+        )
+
     def list_versions(self, path: str, reply: Reply) -> None:
         """Distinct versions of one file across the backups: rows with `name`, `time`, `mtime`, `size`."""
         self._call(

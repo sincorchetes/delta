@@ -28,6 +28,7 @@ from delta.infrastructure import borg_commands as commands
 from delta.infrastructure.listing_cache import ListingCache
 from delta.infrastructure.borg_parsing import (
     error_for,
+    parse_archive_size,
     parse_file_entry,
     parse_folder_listing,
     parse_folder_search,
@@ -70,6 +71,7 @@ class BorgRunner:
         self._lock = threading.Lock()
         self._listings = ListingCache()
         self._snapshot_lists: dict[str, tuple[float, list[Snapshot]]] = {}  # repository -> (when, snapshots)
+        self._sizes: dict[tuple[str, str], int] = {}  # (repository, snapshot) -> bytes: a snapshot never changes
         self._running: set = set()  # the borg processes alive now (a backup and reads can overlap)
         self._interrupted: set = set()  # those `interrupt` signalled, so their failure is a stop, not an error
 
@@ -127,6 +129,12 @@ class BorgRunner:
         with self._lock:
             self._snapshot_lists[repo.location] = (now, snapshots)
         return list(snapshots)
+
+    def snapshot_size(self, repo: Repository, snapshot: str) -> int:
+        key = (repo.location, snapshot)
+        if key not in self._sizes:
+            self._sizes[key] = parse_archive_size(self._run(commands.archive_info(repo, snapshot), repo))
+        return self._sizes[key]
 
     def repository_id(self, repo: Repository) -> str:
         return parse_repository_id(self._run(commands.repository_id(repo), repo))
