@@ -22,7 +22,8 @@
     </item>
     <item>
       <p>La ventana <gui>Versiones anteriores</gui> enumera cada versión distinta, la más reciente primero, con cuándo se copió y su
-      tamaño. Las copias idénticas se muestran una sola vez.</p>
+      tamaño. Las copias idénticas se muestran una sola vez. Bajo la vista previa, un deslizador va de la versión
+      <gui>Más antigua</gui> a la <gui>Más reciente</gui>: arrástralo para viajar en el tiempo.</p>
     </item>
     <item>
       <p>Selecciona una versión para verla. Las imágenes, el texto, el vídeo y el audio se muestran en la ventana. Un archivo

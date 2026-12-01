@@ -542,6 +542,23 @@ msgstr ""
 msgid "Backup history"
 msgstr ""
 
+#: src/delta/ui/version_slider.py:19
+msgid "Choose a version"
+msgstr ""
+
+#: src/delta/ui/version_slider.py:40
+msgid "Oldest"
+msgstr ""
+
+#: src/delta/ui/version_slider.py:40
+msgid "Newest"
+msgstr ""
+
+#: src/delta/ui/versions.py:37
+#, python-brace-format
+msgid "Version {n} of {total} · {modified}"
+msgstr ""
+
 #: src/delta/ui/history_window.py:50
 msgid "Date"
 msgstr ""

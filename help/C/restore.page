@@ -21,7 +21,8 @@
     </item>
     <item>
       <p>The <gui>Previous versions</gui> window lists every different version, newest first, with when it was backed up and
-      its size. Identical copies are shown once.</p>
+      its size. Identical copies are shown once. Under the preview a slider runs from the <gui>Oldest</gui> version to the
+      <gui>Newest</gui>: drag it to travel through time.</p>
     </item>
     <item>
       <p>Select a version to preview it. Images, text, video and audio show in the window. A big file asks first:
