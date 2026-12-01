@@ -72,8 +72,23 @@ def test_with_nothing_filled_nothing_is_selected_and_stepping_does_nothing():
     empty = Timeline(lambda v: None, lambda: None)
 
     empty.step(1)
+    empty.select(0)
 
-    assert empty.selected is None
+    assert empty.selected is None and empty.selected_index is None
+
+
+def test_a_version_is_chosen_by_its_place_in_the_list(line, chosen):
+    line.select(2)
+    line.select(1)
+
+    assert [v.snapshot for v in chosen] == ["s3", "s1", "s2"]
+    assert line.selected_index == 1 and line.selected.snapshot == "s2"
+
+
+def test_a_place_that_is_not_in_the_list_chooses_nothing_new(line, chosen):
+    line.select(7)
+
+    assert line.selected_index == 0 and [v.snapshot for v in chosen] == ["s3"]
 
 
 def test_a_row_offers_to_restore_and_says_how_it_differs(monkeypatch):

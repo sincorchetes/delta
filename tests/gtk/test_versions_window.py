@@ -49,6 +49,39 @@ def test_choosing_an_older_version_previews_that_one(viewing, client, unpacked):
     assert client.asked("preview_version")[-1] == ("s1", str(viewing._path))
 
 
+def test_the_slider_shows_where_the_chosen_version_is_in_time(viewing):
+    slider = viewing._slider
+
+    assert slider.get_visible() and slider._scale.get_value() == 1  # the newest of two: the right end
+    assert slider._where.get_label() == f"Version 2 of 2 · {viewing._timeline.selected.modified}"
+
+
+def test_moving_the_slider_to_an_older_version_previews_that_one_and_keeps_the_keys(viewing, client, monkeypatch):
+    focused = []
+    monkeypatch.setattr(viewing._slider, "focus", lambda: focused.append(True))
+
+    viewing._slider._scale.set_value(0)
+
+    assert viewing._timeline.selected.snapshot == "s1"
+    assert client.asked("preview_version")[-1] == ("s1", str(viewing._path))
+    assert focused == [True]
+
+
+def test_choosing_a_version_in_the_list_moves_the_slider(viewing):
+    viewing._timeline.step(1)
+
+    assert viewing._slider._scale.get_value() == 0
+    assert viewing._slider._where.get_label() == f"Version 1 of 2 · {viewing._timeline.selected.modified}"
+
+
+def test_with_a_single_version_there_is_no_slider(app, client, note):
+    window = open_window(app, client, note)
+
+    client.answer("list_versions", file_versions()[:1], None)
+
+    assert window._stack.get_visible_child_name() == "list" and not window._slider.get_visible()
+
+
 def test_restoring_as_a_copy_runs_a_job_and_says_where_it_went(viewing, client, note):
     viewing._copy.emit("clicked")
     assert client.asked("restore_as_copy") == [("s2", str(note))] and not viewing._copy.get_sensitive()

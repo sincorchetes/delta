@@ -24,6 +24,7 @@ from delta.ui.shortcuts import install as install_shortcuts
 from delta.ui.status import summarise
 from delta.ui.timeline import Timeline
 from delta.ui.version_preview import Target, VersionPreviewer
+from delta.ui.version_slider import VersionSlider
 from delta.ui.versions import VersionRow, build_versions
 
 
@@ -33,6 +34,7 @@ class VersionsWindow(Adw.Window):
         self._client, self._path = client, path
         self._inner: Target | None = None  # a file opened from inside a folder version
         self._timeline = Timeline(self._on_version_chosen, lambda: self._on_open(None))
+        self._slider = VersionSlider(self._on_slide)
         self._tracker = JobTracker()
         self._pane = PreviewPane()
         self._previewer = VersionPreviewer(client, self._tracker, self._pane, self, self._current, self._sync, self._toast)
@@ -63,7 +65,7 @@ class VersionsWindow(Adw.Window):
         self._shown.add_named(self._browser, "browser")
 
         stage = Gtk.Box(orientation=Gtk.Orientation.VERTICAL, hexpand=True)
-        for part in (self._bar, self._shown, actions):
+        for part in (self._bar, self._shown, self._slider, actions):
             stage.append(part)
         listing = Gtk.Box(orientation=Gtk.Orientation.HORIZONTAL)
         for part in (stage, Gtk.Separator(orientation=Gtk.Orientation.VERTICAL), self._timeline):
@@ -105,6 +107,7 @@ class VersionsWindow(Adw.Window):
             self._show_empty(_("No earlier versions"), _("This item is not in any backup yet."))
             return
         self._stack.set_visible_child_name("list")
+        self._slider.fill(len(versions))
         self._timeline.fill(versions)
 
     def _show_empty(self, title: str, detail: str) -> None:
@@ -130,8 +133,14 @@ class VersionsWindow(Adw.Window):
         folder = self._browser.folder if version.is_dir else ""
         return Target(version.snapshot, folder or self._path, version.size, version.is_dir)
 
+    def _on_slide(self, index: int) -> None:
+        self._timeline.select(index)  # which shows that version and scrolls the list to it
+        self._slider.focus()  # the list took the focus to scroll; the keys belong to the slider
+
     def _on_version_chosen(self, version: VersionRow | None) -> None:
         self._inner = None
+        if version is not None:
+            self._slider.show(self._timeline.selected_index or 0, version.modified)  # chosen: so there is an index
         if version is not None and version.is_dir:
             self._shown.set_visible_child_name("browser")
             self._browser.open(version.snapshot, self._path)

@@ -27,6 +27,19 @@ def step_index(current: int | None, delta: int, count: int) -> int | None:
     return target if 0 <= target < count else None
 
 
+def slider_position(index: int, count: int) -> int:
+    """The slider runs from the oldest version (left) to the newest (right), as time does: the other
+    way round from the list, which has the newest first."""
+    return count - 1 - index
+
+
+def describe_position(index: int, count: int, modified: str) -> str:
+    """Where the chosen version is in time, counted from the oldest, and when it was saved."""
+    return _("Version {n} of {total} · {modified}").format(
+        n=slider_position(index, count) + 1, total=count, modified=modified
+    )
+
+
 def format_size(size: int) -> str:
     """Decimal units, as GNOME shows them (1 kB = 1000 bytes)."""
     if size < 1000:

@@ -164,7 +164,9 @@ Building and importing in a clean container is not the same as running it.
 
 - **Unlock repository** on screen: done with tests and tried by the maintainer (2026-12-01).
 - **A size column** in the history: `borg list` gives no sizes; check whether `borg info` gives them all in one call.
-- **An image gallery** with a slider and an integrated player; cleaning previews by age instead of when the window closes.
+- **The slider and the player** are done (2026-12-01): a slider along the versions of a file in the *Previous versions* window,
+  and the player (`Gtk.Video`) for video and audio. Left: a gallery of the *other* images of a folder, and cleaning previews by
+  age instead of when the window closes.
 - **Faster `ListVersions`** with many backups: a batch query or a persistent SQLite index (`docs/plan.md` §12).
 - **Mutation tests, the rest of `daemon/` and `infrastructure/`:** the rules are mutated now (the runner of jobs and its signals on
   the bus, the task of a backup, the cache of listings, the destination, the settings, the next run...). Left out, because

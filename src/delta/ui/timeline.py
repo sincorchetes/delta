@@ -29,9 +29,21 @@ class Timeline(Gtk.ScrolledWindow):
         self.set_child(self._list)
 
     @property
-    def selected(self) -> VersionRow | None:
+    def selected_index(self) -> int | None:
         row = self._list.get_selected_row()
-        return self._versions[row.get_index()] if row is not None else None
+        return None if row is None else row.get_index()
+
+    @property
+    def selected(self) -> VersionRow | None:
+        index = self.selected_index
+        return None if index is None else self._versions[index]
+
+    def select(self, index: int) -> None:
+        """Choose version `index` (newest is 0) and bring it into view."""
+        row = self._list.get_row_at_index(index)
+        if row is not None:
+            self._list.select_row(row)
+            row.grab_focus()  # which also scrolls it into view
 
     def fill(self, versions: list[VersionRow]) -> None:
         """Show these (newest first) and choose the first."""

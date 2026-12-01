@@ -2,7 +2,7 @@ from datetime import datetime
 
 import pytest
 
-from delta.ui.versions import build_versions, format_size, step_index
+from delta.ui.versions import build_versions, describe_position, format_size, slider_position, step_index
 
 NOW = datetime(2026, 11, 10, 18, 0, 0)
 
@@ -13,6 +13,17 @@ def epoch(day, hour, minute=0):
 
 def row(name, mtime, time, size=1500):
     return {"id": f"id-{name}", "name": name, "time": time, "mtime": mtime, "size": size}
+
+
+@pytest.mark.parametrize(("index", "count", "position"), [(0, 5, 4), (4, 5, 0), (2, 5, 2), (0, 1, 0), (1, 2, 0)])
+def test_the_slider_runs_the_other_way_round_from_the_list(index, count, position):
+    assert slider_position(index, count) == position
+    assert slider_position(position, count) == index  # the same turn takes it back
+
+
+def test_the_position_is_counted_from_the_oldest_version_and_says_when_it_was_saved():
+    assert describe_position(0, 3, "2026-01-03  10:00") == "Version 3 of 3 · 2026-01-03  10:00"
+    assert describe_position(2, 3, "2026-01-01  09:30") == "Version 1 of 3 · 2026-01-01  09:30"
 
 
 @pytest.mark.parametrize(
