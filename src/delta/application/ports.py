@@ -110,6 +110,10 @@ class MountEvents(Protocol):
 class SnapshotSource(Protocol):
     def list_snapshots(self, repo: Repository) -> list[Snapshot]: ...
 
+    def snapshot_size(self, repo: Repository, snapshot: str) -> int:
+        """Bytes the files of the snapshot add up to."""
+        ...
+
 
 class VersionSource(SnapshotSource, Protocol):
     def file_entry(self, repo: Repository, snapshot: str, path: str) -> FileEntry | None: ...

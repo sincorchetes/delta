@@ -41,6 +41,14 @@ def parse_snapshots(stdout: str) -> list[Snapshot]:
     return sorted(snapshots, key=lambda s: s.created)
 
 
+def parse_archive_size(stdout: str) -> int:
+    """What the files of one archive add up to (not what it adds to the repository)."""
+    try:
+        return int(json.loads(stdout)["archives"][0]["stats"]["original_size"])
+    except (ValueError, KeyError, IndexError, TypeError) as err:
+        raise EngineError(_("unexpected borg info output: {error}").format(error=err)) from err
+
+
 def parse_repository_id(stdout: str) -> str:
     try:
         return str(json.loads(stdout)["repository"]["id"])

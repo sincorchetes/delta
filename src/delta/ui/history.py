@@ -9,9 +9,11 @@ from delta.ui.status import relative_time
 
 @dataclass(frozen=True)
 class HistoryRow:
+    id: str
     name: str
     when: str
     ago: str
+    size: str = ""  # empty until the daemon has measured the backup
 
 
 def build_history(rows: list[dict], now: datetime) -> list[HistoryRow]:
@@ -19,6 +21,7 @@ def build_history(rows: list[dict], now: datetime) -> list[HistoryRow]:
     newest_first = sorted(rows, key=lambda row: row["time"], reverse=True)
     return [
         HistoryRow(
+            id=row["id"],
             name=row["name"],
             when=f"{datetime.fromtimestamp(row['time']):%Y-%m-%d  %H:%M}",
             ago=relative_time(row["time"], now),

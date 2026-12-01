@@ -49,6 +49,7 @@ from delta.daemon.query_calls import (
     list_versions,
     run_query,
     search_folder,
+    snapshot_size,
 )
 from delta.daemon.variants import snapshot_to_variant
 from delta.domain.errors import DeltaError
@@ -135,6 +136,8 @@ class DeltaService:
     ) -> None:
         if method_name == "ListSnapshots":
             self._list_snapshots_async(invocation)
+        elif method_name == "SnapshotSize":
+            snapshot_size(self._snapshots, parameters, invocation)
         elif method_name == "CreateBackup":
             self._create_backup(invocation)
         elif method_name == "UnlockRepository":

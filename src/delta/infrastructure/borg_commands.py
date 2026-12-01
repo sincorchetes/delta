@@ -35,6 +35,10 @@ def list_archives(repo: Repository) -> list[str]:
     return ["borg", "list", "--json", repo.location]
 
 
+def archive_info(repo: Repository, archive: str) -> list[str]:
+    return ["borg", "info", "--json", f"{repo.location}::{archive}"]
+
+
 def repository_id(repo: Repository) -> list[str]:
     """One archive is enough: the answer carries the identifier of the repository, and a long list is slow."""
     return ["borg", "list", "--json", "--last", "1", repo.location]

@@ -46,6 +46,7 @@ def connection():
     [
         (lambda c, r: c.read_state(r), PROPERTIES, "GetAll", (INTERFACE,)),
         (lambda c, r: c.list_snapshots(r), INTERFACE, "ListSnapshots", None),
+        (lambda c, r: c.snapshot_size("s", r), INTERFACE, "SnapshotSize", ("s",)),
         (lambda c, r: c.list_versions("/home/u/a", r), INTERFACE, "ListVersions", ("/home/u/a",)),
         (lambda c, r: c.list_folder("s", "/home/u", r), INTERFACE, "ListFolder", ("s", "/home/u")),
         (lambda c, r: c.search_folder("s", "/home/u", "q", r), INTERFACE, "SearchFolder", ("s", "/home/u", "q")),
@@ -70,6 +71,8 @@ def test_each_request_names_its_method_and_hands_the_answer_to_the_caller(connec
     connection.reply = GLib.Variant("(a{sv})", ({},)) if method == "GetAll" else GLib.Variant("(s)", ("job",))
     if method.startswith("List") or method == "ListSnapshots":
         connection.reply = GLib.Variant("(aa{sv})", ([],))
+    if method == "SnapshotSize":
+        connection.reply = GLib.Variant("(t)", (7,))
 
     call(DeltaClient(connection), lambda value, error: answers.append((value, error)))
 

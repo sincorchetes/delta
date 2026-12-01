@@ -15,7 +15,7 @@ from delta.infrastructure.borg_runner import BorgRunner
 pytestmark = pytest.mark.skipif(shutil.which("borg") is None, reason="borg not installed")
 
 
-def _call_list_snapshots(bus):
+def _call_list_snapshots(bus, method="ListSnapshots", parameters=None):
     loop = GLib.MainLoop()
     outcome = {}
 
@@ -27,8 +27,8 @@ def _call_list_snapshots(bus):
         loop.quit()
 
     bus.call(
-        bus.get_unique_name(), "/io/github/sincorchetes/Delta/Service1", "io.github.sincorchetes.Delta.Service1", "ListSnapshots",
-        None, None, Gio.DBusCallFlags.NONE, 5000, None, done,
+        bus.get_unique_name(), "/io/github/sincorchetes/Delta/Service1", "io.github.sincorchetes.Delta.Service1", method,
+        parameters, None, Gio.DBusCallFlags.NONE, 5000, None, done,
     )
     GLib.timeout_add(8000, loop.quit)
     loop.run()
@@ -50,6 +50,23 @@ def test_list_snapshots_over_dbus(bus, tmp_path):
 
     (rows,) = outcome["value"]
     assert [row["name"] for row in rows] == ["one"]
+
+
+def test_the_size_of_a_backup_over_dbus(bus, tmp_path):
+    runner = BorgRunner(env={"BORG_PASSPHRASE": "x", "BORG_BASE_DIR": str(tmp_path / "bh")})
+    repo = Repository(str(tmp_path / "repo"))
+    runner.init(repo)
+    data = tmp_path / "data"
+    data.mkdir()
+    (data / "f").write_text("hello")
+    runner.create(repo, BackupJob("j", (str(data),)), "one")
+    snapshot = runner.list_snapshots(repo)[0]
+
+    service = DeltaService(bus, SnapshotService(runner, repo))
+    outcome = _call_list_snapshots(bus, "SnapshotSize", GLib.Variant("(s)", (snapshot.id,)))
+    service.unregister()
+
+    assert outcome["value"] == (5,)
 
 
 def test_no_repository_returns_empty_list(bus):

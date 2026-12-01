@@ -163,7 +163,9 @@ Building and importing in a clean container is not the same as running it.
 
 - **Unlock repository** on screen: done with tests, but a real lock could never be provoked (Borg cleans the ones left by an
   abrupt shutdown).
-- **A size column** in the history: `borg list` gives no sizes; check whether `borg info` gives them all in one call.
+- **A size column** in the history: done (2026-12-01). `borg list` gives no sizes and `borg info` gives one archive at a time, so the
+  window asks the daemon (`SnapshotSize`) for one backup after another, newest first, and the runner remembers each answer. It is
+  the size of the files of the backup, not what it adds to the repository. Left: the deduplicated size, if someone asks for it.
 - **An image gallery** with a slider and an integrated player; cleaning previews by age instead of when the window closes.
 - **Faster `ListVersions`** with many backups: a batch query or a persistent SQLite index (`docs/plan.md` §12).
 - **Mutation tests, the rest of `daemon/` and `infrastructure/`:** the rules are mutated now (the runner of jobs and its signals on
