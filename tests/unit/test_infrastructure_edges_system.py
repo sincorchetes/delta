@@ -58,6 +58,99 @@ def test_a_notification_is_sent_under_one_id_so_the_result_replaces_the_progress
     assert len(application.actions) == (1 if opens_ui else 0)
 
 
+class Message:
+    def __init__(self, title):
+        self.title = title
+
+    def set_body(self, body):
+        pass
+
+    set_priority = set_icon = set_default_action = set_body
+
+
+@pytest.fixture
+def shell(monkeypatch):
+    """A notifier that waits for the notification service, and the way to say it came or went."""
+    watches, application = [], Application()
+    monkeypatch.setattr(gio_notifier.Gio, "bus_watch_name", lambda *args: watches.append(args))
+    monkeypatch.setattr(gio_notifier.Gio, "Notification", SimpleNamespace(new=Message))
+    notifier = gio_notifier.GioNotifier(application, None, "org.freedesktop.Notifications")
+    appeared = lambda: watches[0][3]("connection", "org.freedesktop.Notifications", ":1.5")  # noqa: E731
+    vanished = lambda: watches[0][4]("connection", "org.freedesktop.Notifications")  # noqa: E731
+    return SimpleNamespace(
+        notifier=notifier, application=application, watches=watches, appeared=appeared, vanished=vanished
+    )
+
+
+def titles(application):
+    return [message.title for _, message in application.sent]
+
+
+def test_the_notification_service_is_watched_on_the_session_bus(shell):
+    bus_type, name, flags, appeared, vanished = shell.watches[0]
+
+    assert (bus_type, name, flags) == (
+        Gio.BusType.SESSION,
+        "org.freedesktop.Notifications",
+        Gio.BusNameWatcherFlags.NONE,
+    )
+    assert (appeared, vanished) == (shell.notifier._on_appeared, shell.notifier._on_vanished)
+
+
+def test_without_a_service_to_wait_for_nothing_is_watched(monkeypatch):
+    watches = []
+    monkeypatch.setattr(gio_notifier.Gio, "bus_watch_name", lambda *args: watches.append(args))
+    application = Application()
+
+    gio_notifier.GioNotifier(application)._send("Backup complete", "Safe.", Gio.NotificationPriority.LOW)
+
+    assert watches == [] and len(application.sent) == 1
+
+
+def test_a_notification_before_the_service_exists_is_delivered_when_it_appears(shell):
+    assert shell.notifier._send("Backup in progress", "", Gio.NotificationPriority.LOW) is False
+    assert shell.application.sent == []
+
+    shell.appeared()
+
+    assert titles(shell.application) == ["Backup in progress"]
+
+
+def test_only_the_newest_of_the_notifications_that_waited_is_delivered(shell):
+    shell.notifier._send("Backup in progress", "", Gio.NotificationPriority.LOW)
+    shell.notifier._send("Backup complete", "", Gio.NotificationPriority.LOW)
+
+    shell.appeared()
+    shell.appeared()  # a second owner of the name has nothing left to deliver
+
+    assert titles(shell.application) == ["Backup complete"]
+
+
+def test_a_service_that_appears_with_nothing_waiting_sends_nothing(shell):
+    shell.appeared()
+
+    assert shell.application.sent == []
+
+
+def test_with_the_service_up_a_notification_goes_out_at_once(shell):
+    shell.appeared()
+
+    shell.notifier._send("Backup complete", "", Gio.NotificationPriority.LOW)
+
+    assert titles(shell.application) == ["Backup complete"]
+
+
+def test_a_service_that_goes_away_holds_the_next_notification_until_it_returns(shell):
+    shell.appeared()
+    shell.vanished()
+
+    shell.notifier._send("Backup failed", "", Gio.NotificationPriority.HIGH)
+    assert shell.application.sent == []
+
+    shell.appeared()
+    assert titles(shell.application) == ["Backup failed"]
+
+
 # --- opening the app -----------------------------------------------------------------------------
 
 
