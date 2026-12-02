@@ -48,7 +48,7 @@ jobs:
         with:
           fetch-depth: 0 # Sonar needs the history to attribute new code
 
-      - uses: cachix/install-nix-action@bb0495a1086c46893eee56f32fd192dfe4a15bb9 # v32.0.0
+      - uses: cachix/install-nix-action@382a9ed9481c7c1f94f68b72ef105b3417c73877 # v32.1.0
 
       - uses: cachix/cachix-action@38b082610b782e7e93e209c35fd730d399dee866 # v17
         with:
@@ -89,7 +89,7 @@ jobs:
       - name: SonarQube Cloud
         # Secrets are not handed to pull requests from forks. The project is given here, not in a file.
         if: env.SONAR_TOKEN != ''
-        uses: SonarSource/sonarqube-scan-action@59202af334b4ba7b5db01b701b8e79f8b3bef0f4 # v8
+        uses: SonarSource/sonarqube-scan-action@70bad232163b09d998ea0707ee80c0ec80798c16 # v8
         with:
           args: >
             -Dsonar.organization=sincorchetes
